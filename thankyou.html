@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You - Petal & Loop Croset</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --pink-primary: #ff9eb5;
+            --pink-light: #ffc8d6;
+            --pink-lighter: #ffe5ed;
+            --pink-dark: #ff6b8e;
+            --pink-accent: #ff4d7d;
+            --cream: #fff9f5;
+            --gold: #d4af37;
+            --text-dark: #4a2c2a;
+            --text-medium: #8b6f6d;
+            --shadow-pink: rgba(255, 158, 181, 0.35);
+            --shadow-soft: rgba(74, 44, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--pink-lighter) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 5rem auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 30px;
+            padding: 4rem;
+            box-shadow: 0 20px 60px var(--shadow-soft);
+            border: 2px solid var(--pink-lighter);
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .order-id {
+            color: var(--text-medium);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            padding: 0.5rem 1.5rem;
+            background: var(--pink-lighter);
+            display: inline-block;
+            border-radius: 50px;
+        }
+
+        .order-details {
+            text-align: left;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--cream);
+            border-radius: 20px;
+            border: 1px dashed var(--pink-primary);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--pink-lighter);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--pink-dark);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, var(--pink-accent), var(--pink-dark));
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px var(--shadow-pink);
+            margin-top: 2rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px var(--shadow-pink);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-paid { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="success-card">
+            <div class="success-icon">🌸</div>
+            <h1 id="statusHeader">Order Confirmed!</h1>
+            <p id="statusMsg">Thank you for choosing Petal & Loop Croset. Your bouquet of happiness is being prepared!</p>
+            
+            <div id="orderIdContainer" style="margin-top: 1.5rem;">
+                <span class="order-id" id="orderNumber">Order #...</span>
+            </div>
+
+            <div class="order-details" id="orderDetails">
+                <div class="detail-row">
+                    <span>Bouquets:</span>
+                    <span id="itemsList">...</span>
+                </div>
+                <div class="detail-row">
+                    <span>Payment Method:</span>
+                    <span id="paymentMethod">...</span>
+                </div>
+                <div class="detail-row">
+                    <span>Ship to:</span>
+                    <span id="shippingName">...</span>
+                </div>
+                <div class="detail-row">
+                    <span>Status:</span>
+                    <span id="paymentStatus" class="status-badge status-pending">Processing</span>
+                </div>
+                <div class="detail-row">
+                    <span>Total Amount:</span>
+                    <span id="totalAmount">₹0</span>
+                </div>
+            </div>
+
+            <a href="home.html" class="btn">Continue Shopping 🌷</a>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session_id');
+        const lastOrder = JSON.parse(localStorage.getItem('lastOrder'));
+
+        async function verifyPayment() {
+            if (sessionId) {
+                try {
+                    const res = await fetch('/api/payment/verify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ sessionId })
+                    });
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        document.getElementById('paymentStatus').textContent = 'Paid ✨';
+                        document.getElementById('paymentStatus').className = 'status-badge status-paid';
+                    }
+                } catch (err) {
+                    console.error('Verification error:', err);
+                }
+            } else if (lastOrder && lastOrder.paymentMethod !== 'card') {
+                // For non-card payments like COD
+                document.getElementById('paymentStatus').textContent = lastOrder.paymentMethod.toUpperCase();
+                document.getElementById('paymentStatus').className = 'status-badge status-pending';
+            }
+        }
+
+        function displayOrder() {
+            if (!lastOrder) {
+                window.location.href = 'home.html';
+                return;
+            }
+
+            document.getElementById('orderNumber').textContent = `Order #${lastOrder.id || 'Pending'}`;
+            document.getElementById('itemsList').textContent = lastOrder.items.map(i => i.name).join(', ');
+            document.getElementById('paymentMethod').textContent = lastOrder.paymentMethod.toUpperCase();
+            document.getElementById('shippingName').textContent = lastOrder.delivery.name;
+            document.getElementById('totalAmount').textContent = `₹${lastOrder.summary.total}`;
+
+            verifyPayment();
+        }
+
+        displayOrder();
+    </script>
+</body>
+
+</html>

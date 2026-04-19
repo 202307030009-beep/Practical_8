@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Petal & Loop Croset</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        :root {
+            --pink-primary: #ff9eb5;
+            --pink-light: #ffc8d6;
+            --pink-lighter: #ffe5ed;
+            --pink-dark: #ff6b8e;
+            --pink-accent: #ff4d7d;
+            --cream: #fff9f5;
+            --gold: #d4af37;
+            --text-dark: #4a2c2a;
+            --text-medium: #8b6f6d;
+            --shadow-pink: rgba(255, 158, 181, 0.35);
+            --shadow-soft: rgba(74, 44, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--pink-lighter) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        h1,
+        h2 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--pink-lighter);
+            box-shadow: 0 5px 30px var(--shadow-soft);
+            padding: 1.2rem 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-medium);
+            font-size: 0.95rem;
+        }
+
+        .progress-step.active {
+            color: var(--pink-accent);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 3rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+
+        .payment-section {
+            background: white;
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 45px var(--shadow-soft);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.7rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            border: 2px solid var(--pink-lighter);
+            border-radius: 15px;
+            background: var(--cream);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--pink-primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 158, 181, 0.1);
+        }
+
+        .payment-methods {
+            display: grid;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .payment-method {
+            padding: 1.5rem;
+            border: 2px solid var(--pink-lighter);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--pink-primary);
+            background: var(--pink-lighter);
+        }
+
+        .payment-method.selected {
+            border-color: var(--pink-accent);
+            background: var(--pink-lighter);
+        }
+
+        .payment-method input[type="radio"] {
+            width: auto;
+            accent-color: var(--pink-accent);
+        }
+
+        .payment-icon {
+            font-size: 2rem;
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .payment-desc {
+            font-size: 0.85rem;
+            color: var(--text-medium);
+        }
+
+        .order-summary {
+            background: white;
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 45px var(--shadow-soft);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .summary-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: var(--text-dark);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            font-size: 1rem;
+        }
+
+        .summary-row.total {
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--pink-lighter);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .summary-row.total .amount {
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--pink-accent), var(--pink-dark));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 2rem;
+            box-shadow: 0 8px 25px var(--shadow-pink);
+            transition: all 0.3s;
+        }
+
+        .place-order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px var(--shadow-pink);
+        }
+
+        .secure-badge {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-medium);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 968px) {
+            .payment-content {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+
+            .container {
+                padding: 0 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="home.html" class="logo">🌸 Petal & Loop Croset</a>
+            <div class="progress-bar">
+                <div class="progress-step">Cart ✓</div>
+                <div class="progress-step active">Payment</div>
+                <div class="progress-step">Confirmation</div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Complete Your Order 💳</h1>
+            <p>Choose your payment method and delivery details</p>
+        </div>
+
+        <div class="payment-content">
+            <div class="payment-section">
+                <h2 class="section-title">Delivery Information</h2>
+                <form id="paymentForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullName" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" placeholder="+91 " required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <input type="text" id="address" placeholder="Street address" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="city" placeholder="City" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Pincode</label>
+                            <input type="text" id="pincode" placeholder="400001" required>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title" style="margin-top: 2.5rem;">Attach Manual (Optional)</h2>
+                    <div class="form-group">
+                        <label>Upload Manual (.docx / .pdf)</label>
+                        <input type="file" id="manualFile" accept=".docx,.doc,.pdf"
+                            style="padding: 1rem; cursor: pointer;">
+                        <p style="font-size: 0.8rem; color: var(--text-medium); margin-top: 0.5rem;">
+                            📎 You can attach your manual.docx file here (max 10MB)
+                        </p>
+                    </div>
+
+                    <h2 class="section-title" style="margin-top: 2.5rem;">Payment Method</h2>
+                    <div class="payment-methods">
+                        <label class="payment-method selected">
+                            <input type="radio" name="payment" value="upi" checked>
+                            <span class="payment-icon">📱</span>
+                            <div class="payment-info">
+                                <div class="payment-name">UPI</div>
+                                <div class="payment-desc">GPay, PhonePe, Paytm</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method">
+                            <input type="radio" name="payment" value="card">
+                            <span class="payment-icon">💳</span>
+                            <div class="payment-info">
+                                <div class="payment-name">Credit/Debit Card</div>
+                                <div class="payment-desc">Visa, Mastercard, Rupay</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method">
+                            <input type="radio" name="payment" value="netbanking">
+                            <span class="payment-icon">🏦</span>
+                            <div class="payment-info">
+                                <div class="payment-name">Net Banking</div>
+                                <div class="payment-desc">All major banks</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method">
+                            <input type="radio" name="payment" value="cod">
+                            <span class="payment-icon">💵</span>
+                            <div class="payment-info">
+                                <div class="payment-name">Cash on Delivery</div>
+                                <div class="payment-desc">Pay when you receive</div>
+                            </div>
+                        </label>
+                    </div>
+                </form>
+            </div>
+
+            <div class="order-summary">
+                <h2 class="summary-title">Order Summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery:</span>
+                    <span id="delivery">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>GST (5%):</span>
+                    <span id="gst">₹0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span class="amount" id="total">₹0</span>
+                </div>
+                <button class="place-order-btn" onclick="placeOrder()">
+                    Place Order 🌸
+                </button>
+                <div class="secure-badge">
+                    🔒 Secure Payment Gateway
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if logged in
+        if (!sessionStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Check if cart is empty
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        if (cart.length === 0) {
+            window.location.href = 'cart.html';
+        }
+
+        // Load order summary
+        const orderSummary = JSON.parse(localStorage.getItem('orderSummary')) || {
+            subtotal: 0, delivery: 0, gst: 0, total: 0
+        };
+
+        document.getElementById('subtotal').textContent = `₹${orderSummary.subtotal}`;
+        document.getElementById('delivery').textContent = orderSummary.delivery === 0 ? 'FREE' : `₹${orderSummary.delivery}`;
+        document.getElementById('gst').textContent = `₹${orderSummary.gst}`;
+        document.getElementById('total').textContent = `₹${orderSummary.total}`;
+
+        // Payment method selection
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function () {
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+
+        // Pre-fill user name
+        document.getElementById('fullName').value = sessionStorage.getItem('userName') || '';
+
+        // Initialize Stripe
+        let stripe;
+        fetch('/api/config')
+            .then(r => r.json())
+            .then(data => {
+                stripe = Stripe(data.stripePublishableKey);
+            })
+            .catch(() => {
+                stripe = Stripe('pk_test_51TNsBKHdEhC4LVb5FxPSubZCnIUo23VtE3JsKSMMBKrgOnQU7S7cIAZUzTqeu87L4ZAu0G7kERgMnMUJXdckshdu00k15Gi83k');
+            });
+
+        async function placeOrder() {
+            const form = document.getElementById('paymentForm');
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            const userId = sessionStorage.getItem('userId');
+            const manualFileInput = document.getElementById('manualFile');
+
+            const deliveryInfo = {
+                name: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                pincode: document.getElementById('pincode').value
+            };
+
+            // Save order info for thank you page
+            const orderBase = {
+                items: cart,
+                summary: orderSummary,
+                delivery: deliveryInfo,
+                paymentMethod: paymentMethod,
+                orderDate: new Date().toISOString()
+            };
+
+            try {
+                // First, save the order with file upload
+                const formData = new FormData();
+                formData.append('userId', userId || 'guest');
+                formData.append('items', JSON.stringify(cart));
+                formData.append('summary', JSON.stringify(orderSummary));
+                formData.append('delivery', JSON.stringify(deliveryInfo));
+                formData.append('paymentMethod', paymentMethod);
+
+                if (manualFileInput.files.length > 0) {
+                    formData.append('manualFile', manualFileInput.files[0]);
+                }
+
+                const orderRes = await fetch('/api/orders', {
+                    method: 'POST',
+                    body: formData
+                });
+                const orderData = await orderRes.json();
+
+                if (orderRes.ok) {
+                    orderBase.id = orderData.order.id;
+                    orderBase.manualFile = orderData.order.manualFile;
+                }
+
+                // If Online payment → redirect to Stripe Checkout
+                if (paymentMethod !== 'cod') {
+                    const btn = document.querySelector('.place-order-btn');
+                    btn.textContent = 'Redirecting to Stripe...';
+                    btn.disabled = true;
+
+                    const stripeRes = await fetch('/api/payment/create-checkout-session', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: userId || 'guest',
+                            items: cart,
+                            orderSummary: orderSummary,
+                            deliveryInfo: deliveryInfo
+                        })
+                    });
+                    const stripeData = await stripeRes.json();
+
+                    if (stripeData.url) {
+                        localStorage.setItem('lastOrder', JSON.stringify(orderBase));
+                        localStorage.removeItem('cart');
+                        localStorage.removeItem('orderSummary');
+                        window.location.href = stripeData.url;
+                    } else {
+                        alert('Payment session failed: ' + (stripeData.message || 'Please try again.'));
+                        btn.textContent = 'Place Order 🌸';
+                        btn.disabled = false;
+                    }
+                } else {
+                    // COD → go directly to thank you
+                    localStorage.setItem('lastOrder', JSON.stringify(orderBase));
+                    localStorage.removeItem('cart');
+                    localStorage.removeItem('orderSummary');
+                    window.location.href = 'thankyou.html';
+                }
+            } catch (err) {
+                // Fallback: work without backend
+                localStorage.setItem('lastOrder', JSON.stringify(orderBase));
+                localStorage.removeItem('cart');
+                localStorage.removeItem('orderSummary');
+                window.location.href = 'thankyou.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

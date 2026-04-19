@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal & Loop Croset - Home</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --pink-primary: #ff9eb5;
+            --pink-light: #ffc8d6;
+            --pink-lighter: #ffe5ed;
+            --pink-dark: #ff6b8e;
+            --pink-accent: #ff4d7d;
+            --cream: #fff9f5;
+            --gold: #d4af37;
+            --text-dark: #4a2c2a;
+            --text-medium: #8b6f6d;
+            --shadow-pink: rgba(255, 158, 181, 0.35);
+            --shadow-soft: rgba(74, 44, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--pink-lighter) 100%);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 2px solid var(--pink-lighter);
+            box-shadow: 0 5px 30px var(--shadow-soft);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--pink-accent);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .welcome {
+            color: var(--text-medium);
+            font-size: 0.95rem;
+        }
+
+        .cart-button {
+            background: linear-gradient(135deg, var(--pink-accent), var(--pink-dark));
+            color: white;
+            border: none;
+            padding: 0.85rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            box-shadow: 0 6px 20px var(--shadow-pink);
+            transition: all 0.3s;
+        }
+
+        .cart-button:hover {
+            transform: translateY(-3px);
+        }
+
+        .cart-count {
+            background: white;
+            color: var(--pink-accent);
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        /* Hero */
+        .hero {
+            margin-top: 85px;
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-medium);
+            max-width: 700px;
+            margin: 0 auto 3rem;
+        }
+
+        /* Products */
+        .products-section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 3rem 5rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 3rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px var(--shadow-soft);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 70px var(--shadow-pink);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            color: white;
+            padding: 0.6rem 1.3rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 320px;
+            background: linear-gradient(135deg, var(--pink-lighter), var(--cream));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 2.2rem;
+        }
+
+        .product-name {
+            font-size: 1.9rem;
+            margin-bottom: 0.7rem;
+            font-weight: 600;
+        }
+
+        .product-description {
+            font-size: 0.95rem;
+            color: var(--text-medium);
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .product-tags {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--pink-lighter);
+            color: var(--pink-accent);
+            padding: 0.5rem 1.1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.8rem;
+            border-top: 2px solid var(--pink-lighter);
+        }
+
+        .product-price {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pink-accent), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .add-to-cart {
+            background: linear-gradient(135deg, var(--pink-accent), var(--pink-dark));
+            color: white;
+            border: none;
+            padding: 1rem 2.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px var(--shadow-pink);
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-3px);
+        }
+
+        .logout-button {
+            background: transparent;
+            color: var(--text-dark);
+            border: 2px solid var(--pink-lighter);
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .logout-button:hover {
+            background: #ff4757;
+            border-color: #ff4757;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .products-section {
+                padding: 0 1.5rem 3rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="home.html" class="logo">🌸 Petal & Loop Croset</a>
+            <ul class="nav-links">
+                <li><a href="collections.html">Collections</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="user-info">
+                <span class="welcome">Welcome, <strong id="userName">Guest</strong>!</span>
+                <button class="cart-button" onclick="window.location.href='cart.html'">
+                    <span>🛒 Cart</span>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <button class="logout-button" onclick="logout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="about">
+        <h1>Croissant Flower Bouquets</h1>
+        <p>Experience the perfect blend of French pastry artistry and floral elegance. Each bouquet is lovingly
+            handcrafted with premium ingredients.</p>
+    </section>
+
+    <section class="products-section" id="collections">
+        <div class="section-header">
+            <h2>Flower Bouquet Collection ✨</h2>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <script>
+        // Check if logged in
+        if (!sessionStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('userName').textContent = sessionStorage.getItem('userName') || 'Guest';
+
+        let products = [];
+
+        // Initialize cart from localStorage
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        updateCartCount();
+
+        async function fetchProducts() {
+            try {
+                const res = await fetch('/api/products');
+                products = await res.json();
+                renderProducts();
+            } catch (err) {
+                console.error('Error fetching products:', err);
+                // Fallback to hardcoded products if API fails
+                products = [
+                    { id: 1, name: "Rose Garden Bouquet", description: "Classic butter croissants arranged like roses with pink chocolate drizzle and edible rose petals", price: 1299, image: "images/rose-garden-bouquet.png", badge: "Bestseller", tags: ["6 Croissants", "Rose Theme"] },
+                    { id: 2, name: "Sunflower Delight", description: "Golden croissants with honey glaze arranged as vibrant sunflowers", price: 1399, image: "images/sunflower.png", badge: "New", tags: ["8 Croissants", "Honey Glaze"] }
+                ];
+                renderProducts();
+            }
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; padding: 2rem;">Loading premium bouquets... 🌸</p>';
+                return;
+            }
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='images/rose-garden-bouquet.png'">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-tags">
+                            ${(product.tags || []).map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <div class="product-footer">
+                            <div class="product-price">₹${product.price}</div>
+                            <button class="add-to-cart" onclick="addToCart('${product._id || product.id}', event)">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        fetchProducts();
+
+        function addToCart(productId, e) {
+            const product = products.find(p => (p._id || p.id).toString() === productId.toString());
+            if (product) {
+                cart.push(product);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+
+                const button = e.target;
+                const originalText = button.textContent;
+                button.textContent = 'Added! 🎉';
+                button.classList.add('added');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('added');
+                }, 2000);
+            }
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>
